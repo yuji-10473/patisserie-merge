@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>パティスリー・マージ | スイーツ＆フルーツ育成ゲーム</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="hud-brand">
+        <span class="brand-logo" aria-hidden="true">🍓</span>
+        <div class="brand-text">
+          <h1>パティスリー・マージ</h1>
+          <span id="bakery-rank-badge" class="rank-badge">見習いベーカリー</span>
+        </div>
+      </div>
+
+      <div class="hud-resources">
+        <div class="resource-pill energy-pill" title="4秒ごとに1回復します">
+          <span class="res-icon">⚡</span>
+          <div class="res-info">
+            <span id="energy-text" class="res-value">50 / 50</span>
+            <div class="energy-bar-track">
+              <div id="energy-regen-fill" class="energy-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="resource-pill coin-pill">
+          <span class="res-icon">🪙</span>
+          <span id="coin-text" class="res-value">20</span>
+        </div>
+
+        <div class="resource-pill star-pill">
+          <span class="res-icon">⭐</span>
+          <span id="star-text" class="res-value">0</span>
+        </div>
+      </div>
+
+      <nav class="hud-actions" aria-label="メニュー">
+        <button id="btn-hint" class="icon-btn" title="合体できるペアを探す">
+          <span>💡</span><span class="btn-label">ヒント</span>
+        </button>
+        <button id="btn-codex" class="icon-btn" title="スイーツ図鑑">
+          <span>📖</span><span class="btn-label">図鑑</span>
+          <span id="codex-badge" class="mini-badge">0</span>
+        </button>
+        <button id="btn-shop" class="icon-btn" title="ショップ">
+          <span>🛒</span><span class="btn-label">お店</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" title="効果音 ON/OFF">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button id="btn-help" class="icon-btn" title="遊び方・リセット">
+          <span>❓</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Mobile Tab Switcher -->
+    <div class="mobile-tabs" role="tablist">
+      <button id="tab-board" class="mobile-tab active" role="tab" aria-selected="true">
+        🧁 マージ工房
+      </button>
+      <button id="tab-bakery" class="mobile-tab" role="tab" aria-selected="false">
+        🏠 お店づくり
+        <span id="bakery-ready-dot" class="tab-dot hidden">!</span>
+      </button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-layout">
+      <!-- Left: Orders + Merge Board + Inspector -->
+      <section id="panel-board" class="panel panel-board active-panel">
+        <!-- Customer Orders -->
+        <div class="orders-section">
+          <div class="section-header">
+            <h2>🛎️ お客さまの注文</h2>
+            <span class="section-sub">商品を作って「お届け！」しよう</span>
+          </div>
+          <div id="orders-container" class="orders-grid"></div>
+        </div>
+
+        <!-- 6x6 Merge Grid -->
+        <div class="board-wrapper">
+          <div id="merge-board" class="merge-board" aria-label="6×6 マージ盤面"></div>
+          <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+        </div>
+
+        <!-- Selected Item Inspector -->
+        <div id="inspector-bar" class="inspector-bar">
+          <div class="inspector-empty">
+            <span>👆 同じアイテムをドラッグで重ねて合体！バスケットやオーブンはタップで生産できます。</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Bakery Diorama & Upgrades -->
+      <aside id="panel-bakery" class="panel panel-bakery">
+        <div class="bakery-stage-card">
+          <div class="bakery-stage-header">
+            <div>
+              <h2>🏠 マイ・パティスリー</h2>
+              <p id="bakery-subtitle" class="bakery-subtitle">設備を育てて夢の名店にしよう！</p>
+            </div>
+            <div class="bakery-progress-pill">
+              発展度 <strong id="bakery-progress-text">0 / 18</strong>
+            </div>
+          </div>
+
+          <!-- Dynamic Illustrated Storefront -->
+          <div id="bakery-diorama" class="bakery-diorama">
+            <div class="sky-layer">
+              <span class="cloud cloud-1">☁️</span>
+              <span class="cloud cloud-2">☁️</span>
+              <div id="diorama-lights" class="fairy-lights hidden">
+                <span>✨</span><span>🌟</span><span>✨</span><span>🌟</span><span>✨</span>
+              </div>
+            </div>
+
+            <div class="shop-building">
+              <div id="diorama-sign" class="shop-sign">
+                <span>🍰 PATISSERIE</span>
+              </div>
+              <div class="shop-awning">
+                <div class="awning-stripe"></div>
+                <div class="awning-stripe alt"></div>
+                <div class="awning-stripe"></div>
+                <div class="awning-stripe alt"></div>
+                <div class="awning-stripe"></div>
+                <div class="awning-stripe alt"></div>
+              </div>
+              <div class="shop-facade">
+                <div id="diorama-oven" class="facade-item oven-spot">
+                  <span class="spot-emoji">🧱</span>
+                  <span class="spot-label">キッチン</span>
+                </div>
+                <div id="diorama-showcase" class="facade-item showcase-spot">
+                  <span class="spot-emoji">🪟</span>
+                  <span class="spot-label">ショーケース</span>
+                </div>
+                <div id="diorama-cafe" class="facade-item cafe-spot">
+                  <span class="spot-emoji">🪑</span>
+                  <span class="spot-label">カフェ</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="shop-patio">
+              <div id="diorama-fruit" class="patio-spot">
+                <span>🧺</span>
+              </div>
+              <div id="diorama-terrace" class="patio-spot">
+                <span>🌱</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="facilities-section">
+          <div class="section-header">
+            <h3>✨ 施設の拡張・アップグレード</h3>
+            <span class="section-sub">コインとスターで成長</span>
+          </div>
+          <div id="facilities-list" class="facilities-list"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Drag Floating Layer -->
+  <div id="drag-ghost" class="drag-ghost hidden" aria-hidden="true"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Codex Modal -->
+  <div id="modal-codex" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="codex-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="codex-title">📖 スイーツ＆フルーツ図鑑</h2>
+          <p id="codex-summary" class="modal-sub">発見数: 0 / 0</p>
+        </div>
+        <button class="modal-close" data-close="modal-codex" aria-label="閉じる">✕</button>
+      </div>
+      <div id="codex-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Shop Modal -->
+  <div id="modal-shop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="shop-title">🛒 パティスリーショップ</h2>
+          <p class="modal-sub">コインで材料や生産マシンを購入できます</p>
+        </div>
+        <button class="modal-close" data-close="modal-shop" aria-label="閉じる">✕</button>
+      </div>
+      <div id="shop-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Help & Reset Modal -->
+  <div id="modal-help" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="help-title">❓ 遊び方と設定</h2>
+        <button class="modal-close" data-close="modal-help" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body help-body">
+        <div class="help-step">
+          <span class="help-num">1</span>
+          <div>
+            <strong>タップで生産！</strong>
+            <p>⚡マークのついた「フルーツカゴ」「ミニオーブン」をタップすると、空きマスにアイテムが生まれます。</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <span class="help-num">2</span>
+          <div>
+            <strong>ドラッグで合体（マージ）！</strong>
+            <p>同じアイテムをドラッグして重ねると、1ランク上のスイーツに進化！🎀リボンで封印されたマスも、同じアイテムを重ねて解放できます。</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <span class="help-num">3</span>
+          <div>
+            <strong>注文にお届け＆お店を発展！</strong>
+            <p>上の注文カードにあるスイーツを作ったら「お届け！」でコイン🪙とスター⭐をゲット。施設を強化して名店を目指しましょう！</p>
+          </div>
+        </div>
+
+        <hr class="help-divider" />
+        <div class="help-stats" id="help-stats"></div>
+        <div class="danger-zone">
+          <button id="btn-reset-game" class="btn btn-danger">🗑️ セーブデータをリセットして最初から遊ぶ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="data.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="game.js"></script>
+</body>
+</html>
