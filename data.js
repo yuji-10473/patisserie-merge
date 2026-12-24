@@ -273,12 +273,12 @@ function getItemDef(chainId, level) {
 
 // Customer personas for Orders
 const CUSTOMERS = [
-  { name: 'ミミちゃん', avatar: '👧', quote: '甘いおやつが食べたいな♪' },
-  { name: 'ハルトくん', avatar: '🧑‍🎨', quote: '創作の合間にスイーツを！' },
-  { name: 'マダム・ローズ', avatar: '👒', quote: '優雅なティータイムにぴったりね。' },
-  { name: 'レオ店長', avatar: '👨‍🍳', quote: '見事な出来栄えだ！期待してるよ。' },
-  { name: 'サクラさん', avatar: '👩‍💻', quote: 'お仕事のご褒美に注文します！' },
-  { name: 'グルメ伯爵', avatar: '🧐', quote: 'ほう、この店の評判は本物かのう？' },
+  { name: '邪辺流', avatar: './png200/jabel.png', quote: '蓄えが欲しい' },
+  { name: 'かず子', avatar: './png200/kazuko.png', quote: '美味し物が食べたい' },
+  { name: '凪咲', avatar: './png200/nagisa.png', quote: 'なにかいいものあるかな？' },
+  { name: '波恵', avatar: './png200/namie.png', quote: '新鮮なものが欲しい' },
+  { name: '進渡波濤', avatar: './png200/shindbad.png', quote: '珍しいものはあるかな？' },
+  { name: '弥三郎', avatar: './png200/yasaburo.png', quote: '今日も何かいただけるかい' },
 ];
 
 // Bakery facilities the player develops with Coins & Stars

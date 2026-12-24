@@ -73,6 +73,7 @@ const el = {
   shopBody: document.getElementById('shop-body'),
 
   modalHelp: document.getElementById('modal-help'),
+  helpBody: document.getElementById('help-body'),
   helpStats: document.getElementById('help-stats'),
 };
 
@@ -1113,10 +1114,14 @@ function renderOrders() {
     const card = document.createElement('div');
     card.className = `order-card${match.ready ? ' ready' : ''}`;
 
+    const avatarHtml = /\.(png|jpe?g|webp|gif|svg)$/i.test(cust.avatar)
+      ? `<img class="order-avatar-img" src="${cust.avatar}" alt="${cust.name}" />`
+      : cust.avatar;
     const top = document.createElement('div');
     top.className = 'order-customer';
+    top.title = cust.quote || '';
     top.innerHTML = `
-      <span class="order-avatar">${cust.avatar}</span>
+      <span class="order-avatar">${avatarHtml}</span>
       <span class="order-cname">${cust.name}</span>
     `;
     card.appendChild(top);
@@ -1496,6 +1501,25 @@ function bindEvents() {
   document.getElementById('btn-help').addEventListener('click', () => {
     renderHelpStats();
     openModal(el.modalHelp);
+    if (el.helpBody) el.helpBody.scrollTop = 0;
+  });
+
+  document.querySelectorAll('.help-toc-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.helpTarget;
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeModal(el.modalCodex);
+      closeModal(el.modalShop);
+      closeModal(el.modalHelp);
+    }
   });
 
   document.getElementById('btn-reset-game').addEventListener('click', () => {
