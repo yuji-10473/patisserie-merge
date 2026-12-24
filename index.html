@@ -3,18 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>わらしべ長者マージ | スイーツ＆フルーツ育成ゲーム</title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <title>わらしべ長者マージ | フルーツ・海鮮・野菜育成ゲーム</title>
+  <link rel="icon" type="image/png" href="./png200/houki.png" />
+  <link rel="stylesheet" href="style.css?v=0.1.2" />
 </head>
 <body>
   <div id="app">
     <!-- Top HUD -->
     <header class="hud">
       <div class="hud-brand">
-        <span class="brand-logo" aria-hidden="true">🍓</span>
+        <img class="brand-logo" src="./png200/houki.png" alt="わらしべ長者マージ" />
         <div class="brand-text">
           <h1>わらしべ長者マージ</h1>
-          <span id="bakery-rank-badge" class="rank-badge">見習いベーカリー</span>
+          <div class="brand-meta">
+            <span id="bakery-rank-badge" class="rank-badge">見習いベーカリー</span>
+            <span id="app-version-badge" class="version-badge">Version 0.1.2</span>
+          </div>
         </div>
       </div>
 
@@ -93,7 +97,7 @@
         <!-- Selected Item Inspector -->
         <div id="inspector-bar" class="inspector-bar">
           <div class="inspector-empty">
-            <span>👆 同じアイテムをドラッグで重ねて合体！バスケットやオーブンはタップで生産できます。</span>
+            <span>👆 同じアイテムをドラッグで重ねて合体！⚡マークの生産マシンはタップで生産できます。</span>
           </div>
         </div>
       </section>
@@ -103,7 +107,7 @@
         <div class="bakery-stage-card">
           <div class="bakery-stage-header">
             <div>
-              <h2>🏠 マイ・パティスリー</h2>
+              <h2>🏠 妙市場</h2>
               <p id="bakery-subtitle" class="bakery-subtitle">設備を育てて夢の名店にしよう！</p>
             </div>
             <div class="bakery-progress-pill">
@@ -123,7 +127,7 @@
 
             <div class="shop-building">
               <div id="diorama-sign" class="shop-sign">
-                <span>🍰 PATISSERIE</span>
+                <span>🏪 市場</span>
               </div>
               <div class="shop-awning">
                 <div class="awning-stripe"></div>
@@ -136,22 +140,22 @@
               <div class="shop-facade">
                 <div id="diorama-oven" class="facade-item oven-spot">
                   <span class="spot-emoji">🧱</span>
-                  <span class="spot-label">キッチン</span>
+                  <span class="spot-label">漁港</span>
                 </div>
                 <div id="diorama-showcase" class="facade-item showcase-spot">
-                  <span class="spot-emoji">🪟</span>
-                  <span class="spot-label">ショーケース</span>
+                  <span class="spot-emoji">🪵</span>
+                  <span class="spot-label">陳列棚</span>
                 </div>
                 <div id="diorama-cafe" class="facade-item cafe-spot">
                   <span class="spot-emoji">🪑</span>
-                  <span class="spot-label">カフェ</span>
+                  <span class="spot-label">農園</span>
                 </div>
               </div>
             </div>
 
             <div class="shop-patio">
               <div id="diorama-fruit" class="patio-spot">
-                <span>🧺</span>
+                <span>🌿</span>
               </div>
               <div id="diorama-terrace" class="patio-spot">
                 <span>🌱</span>
@@ -196,7 +200,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h2 id="shop-title">🛒 パティスリーショップ</h2>
+          <h2 id="shop-title">🛒 市場ショップ</h2>
           <p class="modal-sub">コインで材料や生産マシンを購入できます</p>
         </div>
         <button class="modal-close" data-close="modal-shop" aria-label="閉じる">✕</button>
@@ -228,14 +232,14 @@
         <section id="help-sec-flow" class="help-section">
           <h3 class="help-sec-title">🔰 ゲームの目的と基本の流れ</h3>
           <p class="help-lead">
-            6×6（全36マス）の工房でフルーツやスイーツを生産・合体（マージ）し、お客さまの注文にお届けしてコイン🪙とスター⭐を集めましょう。全6種類の施設（合計発展度 <strong>18</strong>）を最大まで育てて「伝説のグランパティスリー」を目指すゲームです。
+            6×6（全36マス）の工房でフルーツ・海鮮・野菜を生産・合体（マージ）し、お客さまの注文にお届けしてコイン🪙とスター⭐を集めましょう。全6種類の施設（合計発展度 <strong>18</strong>）を最大まで育てて「伝説の大市場」を目指すゲームです。
           </p>
           <div class="help-steps">
             <div class="help-step">
               <span class="help-num">1</span>
               <div>
                 <strong>タップで材料を生産！</strong>
-                <p>⚡マークのついた「フルーツカゴ」「ミニオーブン」「カフェサーバー」をタップすると、エネルギーを1消費して一番近い空きマスにアイテムが生まれます。</p>
+                <p>⚡マークのついた「若葉の苗木（果樹園）」「磯バケツ（漁具）」「プランター（農具）」をタップすると、エネルギーを1消費して一番近い空きマスにアイテムが生まれます。</p>
               </div>
             </div>
             <div class="help-step">
@@ -300,16 +304,16 @@
 
           <div class="help-chain-list">
             <div class="help-chain-card">
-              <div class="help-chain-head"><strong>🍓 フルーツ（Lv.1〜8）</strong><span>注文対象</span></div>
-              <p class="help-chain-flow">🍒 さくらんぼ → 🍓 いちご → 🍊 みかん → 🍎 りんご → 🍑 もも → 🍇 ぶどう → 🍈 メロン → 🍨 黄金フルーツパフェ</p>
+              <div class="help-chain-head"><strong>🍓 フルーツ（Lv.1〜11）</strong><span>注文対象</span></div>
+              <p class="help-chain-flow">🍒 さくらんぼ → 🍌 バナナ → 🍊 みかん → 🍎 りんご → 🍐 洋なし → 🍑 もも → 🍇 ぶどう → 🍓 いちご → 🥭 マンゴー → 🍈 メロン → 🍉 大スイカ</p>
             </div>
             <div class="help-chain-card">
-              <div class="help-chain-head"><strong>🍰 スイーツ（Lv.1〜8）</strong><span>注文対象</span></div>
-              <p class="help-chain-flow">🍪 バタークッキー → 🍩 シュガードーナツ → 🧁 カップケーキ → 🍮 とろけるプリン → 🥞 スフレパンケーキ → 🍰 ショートケーキ → 🎂 ホールケーキ → 🏰 ロイヤルウエディングタルト</p>
+              <div class="help-chain-head"><strong>🐟 海鮮（Lv.1〜11）</strong><span>注文対象</span></div>
+              <p class="help-chain-flow">🐚 巻き貝 → 🐟 小魚 → 🦑 イカ → 🐠 熱帯魚 → 🐙 タコ → 🦐 エビ → 🦪 カキ → 🦀 カニ → 🦞 ロブスター → 🐡 フグ → 🦈 大サメ</p>
             </div>
             <div class="help-chain-card">
-              <div class="help-chain-head"><strong>☕ カフェドリンク（Lv.1〜6）</strong><span>施設「カフェカウンター」Lv.1で解禁</span></div>
-              <p class="help-chain-flow">🥛 こだわりミルク → 🫖 ダージリンティー → 🍵 特製抹茶ラテ → 🧋 タピオカミルクティー → 🍧 いちごフラッペ → 🥂 アフタヌーンティーセット</p>
+              <div class="help-chain-head"><strong>🥬 野菜（Lv.1〜11）</strong><span>施設「野菜農園」Lv.1で解禁</span></div>
+              <p class="help-chain-flow">🥔 じゃがいも → 🥕 にんじん → 🧅 たまねぎ → 🥬 レタス → 🥒 きゅうり → 🍆 なす → 🌽 とうもろこし → 🍅 トマト → 🫑 ピーマン → 🥦 ブロッコリー → 🥑 大アボカド</p>
             </div>
             <div class="help-chain-card">
               <div class="help-chain-head"><strong>🪙 コイン（Lv.1〜4）</strong><span>合体してから回収すると高効率！</span></div>
@@ -320,16 +324,16 @@
               <p class="help-chain-flow">⚡ 元気ドロップ(+3) → 🔋 エナジーボトル(+10) → ☕ 黄金エスプレッソ(+28)</p>
             </div>
             <div class="help-chain-card">
-              <div class="help-chain-head"><strong>🏭 生産マシン（各Lv.1〜3）</strong><span>同じマシン同士で合体強化</span></div>
+              <div class="help-chain-head"><strong>🏭 生産マシン</strong><span>同じマシン同士で合体強化</span></div>
               <ul class="help-mini-list">
-                <li><strong>🧺 フルーツカゴ：</strong>Lv.1 → Lv.2 → 果実園の黄金カゴ Lv.3（Lv.2以上で上位フルーツ＆低確率で🪙プチコイン出現）</li>
-                <li><strong>♨️ ミニオーブン：</strong>Lv.1 → パティシエオーブン Lv.2 → 石窯グランオーブン Lv.3（Lv.2以上で上位スイーツ＆低確率で🪙プチコイン出現）</li>
-                <li><strong>🧋 カフェサーバー：</strong>Lv.1 → バリスタマシン Lv.2 → 王室ティーサロン Lv.3（Lv.2以上で上位ドリンク＆低確率で⚡元気ドロップ出現）</li>
+                <li><strong>🌿 フルーツ生産（Lv.1〜6）：</strong>🌿 若葉の苗木 → 🌼 小さな花壇 → 🌷 チューリップ園 → 🌻 ひまわり果樹園 → 🌹 バラの温室 → 💐 祝福の花束果樹園（段階が上がるほど上位フルーツ＆低確率で🪙プチコイン出現）</li>
+                <li><strong>🪣 海鮮生産（Lv.1〜6）：</strong>🪣 磯バケツ → 🪝 釣り針セット → 🎣 釣り竿 → 🛶 カヌー漁 → 🚣 手漕ぎ舟 → ⛵ 大漁帆船（段階が上がるほど上位海鮮＆低確率で🪙プチコイン出現）</li>
+                <li><strong>🪴 野菜生産（Lv.1〜6）：</strong>🪴 プランター → 🌱 育苗ポット → 💧 水やり設備 → ⛏️ 耕運クワ → 🛖 農園の小屋 → 🌾 大豊作の畑（段階が上がるほど上位野菜＆低確率で⚡元気ドロップ出現）</li>
               </ul>
             </div>
             <div class="help-chain-card">
               <div class="help-chain-head"><strong>🎁 お楽しみギフト（Lv.1）</strong><span>タップで3個ドロップ</span></div>
-              <p class="help-chain-flow">コインの束(Lv.2) / エナジーボトル(Lv.2) / フルーツ Lv.3〜4 / スイーツ Lv.3〜4 の中からランダムで3個が出現します。</p>
+              <p class="help-chain-flow">コインの束(Lv.2) / エナジーボトル(Lv.2) / フルーツ Lv.3〜4 / 海鮮 Lv.3〜4 / 若葉の苗木 Lv.1 / 磯バケツ Lv.1 の中からランダムで3個が出現します。</p>
             </div>
           </div>
         </section>
@@ -339,7 +343,7 @@
           <h3 class="help-sec-title">🏠 お客さまの注文・お店づくり・ランク</h3>
           <div class="help-card">
             <ul class="help-list">
-              <li><strong>お客さまの注文（常時3件）：</strong>注文達成数が増えるほど高レベルの品や2品同時注文が増え、報酬も大きく上昇します。<strong>2品同時注文はコイン報酬が1.15倍</strong>になります。</li>
+              <li><strong>お客さまの注文（常時3件）：</strong>注文達成数が増えるほど高レベルの品や2品同時注文が増え、報酬も大きく上昇します。<strong>2品同時注文はコイン報酬が1.15倍</strong>になります。同じ系統の<strong>上位レベル品でも代用納品が可能</strong>（条件を満たす最小レベルを優先消費）で、上位品で納品すると<strong>上位ボーナス🪙</strong>が追加されます。</li>
               <li><strong>受取待ちキュー：</strong>盤面が満杯のときに施設強化の特典やギフトの中身を受け取ると「受取待ち」に一時保管されます。空きマスができると自動、または下部インスペクターの「盤面に出す」ボタンで配置されます。</li>
             </ul>
           </div>
@@ -355,23 +359,23 @@
               </thead>
               <tbody>
                 <tr>
-                  <td>🧁 スイーツショーケース</td>
-                  <td>注文のコイン報酬アップ（+15% / +30% / +50%）＋コイン・ギフト・ミニオーブン獲得</td>
+                  <td>🛍️ 陳列棚</td>
+                  <td>注文のコイン報酬アップ（+15% / +30% / +50%）＋コイン・ギフト・釣り針セット Lv.2 獲得</td>
                 </tr>
                 <tr>
-                  <td>🍓 フルーツマルシェ</td>
-                  <td>フルーツカゴ Lv.1〜2 やエナジーボトルを獲得</td>
+                  <td>🍓 果実市場</td>
+                  <td>若葉の苗木 Lv.1 / 小さな花壇 Lv.2 / チューリップ園 Lv.3 やエナジーボトルを獲得</td>
                 </tr>
                 <tr>
-                  <td>🔥 石窯キッチン</td>
-                  <td>ミニオーブン Lv.1 / パティシエオーブン Lv.2・ギフトを獲得</td>
+                  <td>⚓ 海鮮いけす・漁港</td>
+                  <td>磯バケツ Lv.1 / 釣り針セット Lv.2 / 釣り竿 Lv.3・ギフトを獲得</td>
                 </tr>
                 <tr>
-                  <td>☕ カフェカウンター</td>
-                  <td>カフェサーバー Lv.1〜2 を獲得（Lv.1でドリンク注文が解禁）</td>
+                  <td>🥬 野菜農園</td>
+                  <td>プランター Lv.1 / 育苗ポット Lv.2 / 水やり設備 Lv.3 を獲得（Lv.1で野菜注文＆農具ショップ解禁）</td>
                 </tr>
                 <tr>
-                  <td>🌿 ガーデンテラス席</td>
+                  <td>🌿 庭園席</td>
                   <td>最大エネルギー上限アップ（50 → 65 → 80 → 100）＋エネルギー系・ギフト獲得</td>
                 </tr>
                 <tr>
@@ -388,8 +392,8 @@
             <span><strong>1〜3</strong> ほっこり菓子工房</span>
             <span><strong>4〜7</strong> にぎやかベーカリー</span>
             <span><strong>8〜12</strong> 街の人気カフェ</span>
-            <span><strong>13〜17</strong> 三ツ星パティスリー</span>
-            <span class="rank-top"><strong>18</strong> 伝説のグランパティスリー</span>
+            <span><strong>13〜17</strong> 三ツ星市場</span>
+            <span class="rank-top"><strong>18</strong> 伝説の大市場</span>
           </div>
         </section>
 
@@ -400,7 +404,7 @@
             <ul class="help-list">
               <li><strong>⚡ エネルギー自動回復：</strong>初期上限50（最大100）。<strong>4秒ごとに1回復</strong>し、ページを閉じていた間のオフライン経過時間分も次に開いたとき自動で回復します。アイテムで回復する場合は上限+30までストック可能です。</li>
               <li><strong>📖 スイーツ＆フルーツ図鑑：</strong>新アイテムを初めて発見すると<strong>「レベル × 3」コイン（最低2🪙）</strong>のボーナスを獲得。1系統を全種コンプリートすると<strong>「系統の種類数 × 8」コイン ＋ ⭐1</strong>がもらえます。</li>
-              <li><strong>🛒 パティスリーショップ：</strong>コインでエナジーボトル(15🪙)、さくらんぼ(5🪙)、バタークッキー(5🪙)、フルーツカゴ Lv.1(60🪙)、ミニオーブン Lv.1(65🪙)、お楽しみギフト(45🪙)を購入できます（※盤面に空きマスが1つ以上必要）。</li>
+              <li><strong>🛒 市場ショップ：</strong>コインでエナジーボトル(15🪙)、さくらんぼ(5🪙)、巻き貝(5🪙)、若葉の苗木 Lv.1(55🪙)、小さな花壇 Lv.2(120🪙)、磯バケツ Lv.1(55🪙)、釣り針セット Lv.2(120🪙)、プランター Lv.1(55🪙)・育苗ポット Lv.2(120🪙)（農園解放後）、お楽しみギフト(45🪙)を購入できます（※盤面に空きマスが1つ以上必要）。</li>
               <li><strong>💡 ヒントボタン：</strong>現在合体できるペアを3秒間ハイライト表示します。🎀封印マスを解除できるペアがある場合はそちらを優先して教えてくれます。</li>
               <li><strong>🔊 効果音・💾 自動セーブ：</strong>上部のスピーカーボタンで効果音のON/OFFを切替可能。進行状況はお使いのブラウザ（localStorage）に自動で保存されます。</li>
             </ul>
@@ -421,8 +425,8 @@
     </div>
   </div>
 
-  <script defer src="data.js?v=3"></script>
-  <script defer src="audio.js"></script>
-  <script defer src="game.js?v=3"></script>
+  <script defer src="data.js?v=0.1.2"></script>
+  <script defer src="audio.js?v=0.1.2"></script>
+  <script defer src="game.js?v=0.1.2"></script>
 </body>
 </html>

@@ -80,8 +80,12 @@ button {
 }
 
 .brand-logo {
-  font-size: 2rem;
-  line-height: 1;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: block;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.1));
 }
 
@@ -93,6 +97,14 @@ button {
   color: #5b2c2a;
 }
 
+.brand-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
 .rank-badge {
   display: inline-block;
   font-size: 0.72rem;
@@ -100,6 +112,17 @@ button {
   background: var(--pink-soft);
   color: #c83260;
   padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.version-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #f5ebe0;
+  color: #7c5c4a;
+  border: 1px solid #e6d3c2;
+  padding: 1px 7px;
   border-radius: 999px;
 }
 
@@ -363,6 +386,18 @@ button {
   color: #166534;
 }
 
+.order-req-pill.upgraded {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.order-sub-arrow {
+  font-size: 0.7rem;
+  font-weight: 800;
+  opacity: 0.95;
+}
+
 .order-req-icon {
   font-size: 1.1rem;
   line-height: 1;
@@ -381,6 +416,12 @@ button {
   gap: 5px;
   font-size: 0.74rem;
   font-weight: 800;
+}
+
+.order-bonus {
+  color: #d97706;
+  font-weight: 900;
+  margin-left: 1px;
 }
 
 .deliver-btn {
@@ -426,7 +467,8 @@ button {
 
 .merge-board {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
   gap: 6px;
   width: 100%;
   aspect-ratio: 1 / 1;
@@ -434,6 +476,8 @@ button {
 
 .cell {
   position: relative;
+  min-width: 0;
+  min-height: 0;
   border-radius: 12px;
   background: var(--bg-cell-a);
   border: 2px solid #ebd7c6;

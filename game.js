@@ -1,5 +1,6 @@
 (function () {
 const {
+  APP_VERSION,
   GRID_COLS,
   GRID_ROWS,
   TOTAL_CELLS,
@@ -38,6 +39,7 @@ const el = {
   coinText: document.getElementById('coin-text'),
   starText: document.getElementById('star-text'),
   rankBadge: document.getElementById('bakery-rank-badge'),
+  versionBadge: document.getElementById('app-version-badge'),
   codexBadge: document.getElementById('codex-badge'),
   soundIcon: document.getElementById('sound-icon'),
 
@@ -125,7 +127,7 @@ function createDefaultState() {
     {
       id: uid(),
       customerIdx: 1,
-      reqs: [{ chain: 'sweets', level: 2 }],
+      reqs: [{ chain: 'seafood', level: 2 }],
       coins: 12,
       stars: 1,
     },
@@ -134,7 +136,7 @@ function createDefaultState() {
       customerIdx: 2,
       reqs: [
         { chain: 'fruit', level: 3 },
-        { chain: 'sweets', level: 2 },
+        { chain: 'seafood', level: 2 },
       ],
       coins: 26,
       stars: 2,
@@ -157,6 +159,71 @@ function saveGame() {
   }
 }
 
+function migrateChainId(chainId) {
+  if (chainId === 'sweets') return 'seafood';
+  if (chainId === 'gen_sweets') return 'gen_seafood';
+  if (chainId === 'cafe') return 'vegetable';
+  if (chainId === 'gen_cafe') return 'gen_vegetable';
+  return chainId;
+}
+
+function migrateLegacyState(s) {
+  let changed = false;
+
+  s.board = s.board.map((cell) => {
+    if (!cell) return null;
+    const nextChain = migrateChainId(cell.chain);
+    if (nextChain !== cell.chain) {
+      changed = true;
+      return { ...cell, chain: nextChain };
+    }
+    return cell;
+  });
+
+  s.orders = s.orders.map((order) => ({
+    ...order,
+    reqs: order.reqs.map((req) => {
+      const nextChain = migrateChainId(req.chain);
+      if (nextChain !== req.chain) {
+        changed = true;
+        return { ...req, chain: nextChain };
+      }
+      return req;
+    }),
+  }));
+
+  s.pendingRewards = s.pendingRewards.map((item) => {
+    const nextChain = migrateChainId(item.chain);
+    if (nextChain !== item.chain) {
+      changed = true;
+      return { ...item, chain: nextChain };
+    }
+    return item;
+  });
+
+  const discSet = new Set();
+  for (const key of s.discovered) {
+    const [cid, lv] = String(key).split(':');
+    const nextChain = migrateChainId(cid);
+    if (nextChain !== cid) changed = true;
+    if (CHAINS[nextChain]) discSet.add(`${nextChain}:${lv}`);
+  }
+  s.discovered = Array.from(discSet);
+
+  const compSet = new Set();
+  for (const cid of s.completedChains) {
+    const nextChain = migrateChainId(cid);
+    if (nextChain !== cid) changed = true;
+    const ch = CHAINS[nextChain];
+    if (ch && ch.items.every((it) => discSet.has(`${ch.id}:${it.level}`))) {
+      compSet.add(nextChain);
+    }
+  }
+  s.completedChains = Array.from(compSet);
+
+  return changed;
+}
+
 function loadGame() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
@@ -176,8 +243,10 @@ function loadGame() {
       pendingRewards: Array.isArray(parsed.pendingRewards) ? parsed.pendingRewards : [],
       orders: Array.isArray(parsed.orders) && parsed.orders.length === 3 ? parsed.orders : base.orders,
     };
+    const migrated = migrateLegacyState(state);
     sound.setMuted(!!state.muted);
     applyOfflineEnergyRegen();
+    if (migrated) saveGame();
   } catch {
     state = createDefaultState();
   }
@@ -204,8 +273,8 @@ function getTotalFacilityLevel() {
 }
 
 function getBakeryRank(totalLv) {
-  if (totalLv >= 18) return '伝説のグランパティスリー';
-  if (totalLv >= 13) return '三ツ星パティスリー';
+  if (totalLv >= 18) return '伝説の大市場';
+  if (totalLv >= 13) return '三ツ星市場';
   if (totalLv >= 8) return '街の人気カフェ';
   if (totalLv >= 4) return 'にぎやかベーカリー';
   if (totalLv >= 1) return 'ほっこり菓子工房';
@@ -315,6 +384,24 @@ function flushPendingRewards() {
   }
 }
 
+function getGeneratorDropBounds(chainId) {
+  const genChainId = `gen_${chainId}`;
+  let minDrop = Infinity;
+  let maxDrop = 0;
+  for (const cell of state.board) {
+    if (!cell || cell.locked || cell.chain !== genChainId) continue;
+    const def = getItemDef(cell.chain, cell.level);
+    if (!def || !def.drops) continue;
+    for (const d of def.drops) {
+      if (d.chain === chainId) {
+        if (d.level < minDrop) minDrop = d.level;
+        if (d.level > maxDrop) maxDrop = d.level;
+      }
+    }
+  }
+  return maxDrop > 0 ? { minDrop, maxDrop } : null;
+}
+
 // ===== Orders Logic =====
 function generateOrder() {
   const done = state.stats.ordersDone;
@@ -322,17 +409,17 @@ function generateOrder() {
   if (hasUnlockedChainGenerator('gen_fruit') || state.board.some((c) => c && !c.locked && c.chain === 'fruit')) {
     availableChains.push('fruit');
   }
-  if (hasUnlockedChainGenerator('gen_sweets') || state.board.some((c) => c && !c.locked && c.chain === 'sweets')) {
-    availableChains.push('sweets');
+  if (hasUnlockedChainGenerator('gen_seafood') || state.board.some((c) => c && !c.locked && c.chain === 'seafood')) {
+    availableChains.push('seafood');
   }
   if (
     state.facilities.cafe_counter >= 1 ||
-    hasUnlockedChainGenerator('gen_cafe') ||
-    state.board.some((c) => c && !c.locked && c.chain === 'cafe')
+    hasUnlockedChainGenerator('gen_vegetable') ||
+    state.board.some((c) => c && !c.locked && c.chain === 'vegetable')
   ) {
-    availableChains.push('cafe');
+    availableChains.push('vegetable');
   }
-  if (availableChains.length === 0) availableChains.push('fruit', 'sweets');
+  if (availableChains.length === 0) availableChains.push('fruit', 'seafood');
 
   // Determine difficulty tier based on orders completed
   const maxTier = Math.min(7, 3 + Math.floor(done / 4));
@@ -343,8 +430,11 @@ function generateOrder() {
   const count = twoReqs ? 2 : 1;
   for (let i = 0; i < count; i++) {
     const chainId = availableChains[Math.floor(Math.random() * availableChains.length)];
-    const chainMax = Math.min(CHAINS[chainId].maxLevel, maxTier);
-    const low = Math.min(minTier, chainMax);
+    const bounds = getGeneratorDropBounds(chainId);
+    const tierBoost = bounds ? Math.max(0, bounds.maxDrop - 4) : 0;
+    const chainMax = Math.min(CHAINS[chainId].maxLevel, maxTier + tierBoost);
+    const minByGen = bounds ? bounds.minDrop : 1;
+    const low = Math.min(chainMax, Math.max(minTier, minByGen));
     const lv = low + Math.floor(Math.random() * (chainMax - low + 1));
     reqs.push({ chain: chainId, level: lv });
   }
@@ -354,7 +444,7 @@ function generateOrder() {
   let starSum = 0;
   for (const r of reqs) {
     coinSum += Math.round(Math.pow(2.15, r.level) * 2.2);
-    starSum += r.level >= 5 ? 2 : 1;
+    starSum += r.level >= 8 ? 3 : r.level >= 5 ? 2 : 1;
   }
   if (reqs.length === 2) coinSum = Math.round(coinSum * 1.15);
 
@@ -369,43 +459,95 @@ function generateOrder() {
 
 function matchOrderCells(order) {
   const used = new Set();
-  const matchedIndices = [];
-  const reqMetFlags = [];
+  const matchedPerReq = Array(order.reqs.length).fill(-1);
+  const reqMetFlags = Array(order.reqs.length).fill(false);
 
-  for (const req of order.reqs) {
-    let found = -1;
+  // Match lowest required levels first so each requirement claims the smallest qualifying item
+  const sortedReqs = order.reqs
+    .map((req, idx) => ({ req, idx }))
+    .sort((a, b) => a.req.level - b.req.level);
+
+  for (const { req, idx } of sortedReqs) {
+    let bestIdx = -1;
+    let bestLevel = Infinity;
     for (let i = 0; i < TOTAL_CELLS; i++) {
       if (used.has(i)) continue;
       const cell = state.board[i];
-      if (cell && !cell.locked && cell.chain === req.chain && cell.level === req.level) {
-        found = i;
-        break;
+      if (
+        cell &&
+        !cell.locked &&
+        cell.chain === req.chain &&
+        cell.level >= req.level &&
+        cell.level < bestLevel
+      ) {
+        bestIdx = i;
+        bestLevel = cell.level;
+        if (bestLevel === req.level) break; // Exact match is always optimal
       }
     }
-    if (found !== -1) {
-      used.add(found);
-      matchedIndices.push(found);
-      reqMetFlags.push(true);
-    } else {
-      reqMetFlags.push(false);
+    if (bestIdx !== -1) {
+      used.add(bestIdx);
+      matchedPerReq[idx] = bestIdx;
+      reqMetFlags[idx] = true;
     }
   }
+
+  const matchedIndices = matchedPerReq.filter((idx) => idx !== -1);
+  let upgradeLevels = 0;
+  order.reqs.forEach((req, idx) => {
+    const cellIdx = matchedPerReq[idx];
+    if (cellIdx !== -1) {
+      upgradeLevels += Math.max(0, state.board[cellIdx].level - req.level);
+    }
+  });
 
   return {
     ready: reqMetFlags.every(Boolean),
     matchedIndices,
+    matchedPerReq,
     reqMetFlags,
+    upgradeLevels,
   };
 }
 
-function getAllOrderWantedSet() {
-  const wanted = new Set();
+function calculateOrderReward(order, match) {
+  const baseCoins = Math.round(order.coins * getOrderCoinMultiplier());
+  const stars = order.stars + getOrderStarBonus();
+  let upgradeBonusCoins = 0;
+
+  if (match && match.matchedPerReq) {
+    const perReqBase = baseCoins / Math.max(1, order.reqs.length);
+    order.reqs.forEach((req, i) => {
+      const cellIdx = match.matchedPerReq[i];
+      if (cellIdx === -1 || cellIdx === undefined) return;
+      const cell = state.board[cellIdx];
+      if (!cell || cell.level <= req.level) return;
+      const diff = cell.level - req.level;
+      const reqDef = getItemDef(req.chain, req.level);
+      const matchedDef = getItemDef(cell.chain, cell.level);
+      const pctBonus = Math.round(perReqBase * 0.2 * diff);
+      const sellBonus = reqDef && matchedDef ? Math.round((matchedDef.sell - reqDef.sell) * 0.5) : 0;
+      upgradeBonusCoins += Math.max(2 * diff, pctBonus, sellBonus);
+    });
+  }
+
+  return {
+    baseCoins,
+    upgradeBonusCoins,
+    totalCoins: baseCoins + upgradeBonusCoins,
+    stars,
+  };
+}
+
+function getAllOrderWantedIndices() {
+  const wantedIndices = new Set();
   for (const order of state.orders) {
-    for (const req of order.reqs) {
-      wanted.add(`${req.chain}:${req.level}`);
+    const match = matchOrderCells(order);
+    for (const cellIdx of match.matchedIndices) {
+      wantedIndices.add(cellIdx);
     }
   }
-  return wanted;
+  return wantedIndices;
 }
 
 function deliverOrder(orderId) {
@@ -415,6 +557,8 @@ function deliverOrder(orderId) {
   const match = matchOrderCells(order);
   if (!match.ready) return;
 
+  const reward = calculateOrderReward(order, match);
+
   // Consume matched items from board
   for (const cellIdx of match.matchedIndices) {
     spawnBurst(cellIdx, '#10b981');
@@ -422,15 +566,13 @@ function deliverOrder(orderId) {
     if (selectedIdx === cellIdx) selectedIdx = null;
   }
 
-  const gainedCoins = Math.round(order.coins * getOrderCoinMultiplier());
-  const gainedStars = order.stars + getOrderStarBonus();
-
-  state.coins += gainedCoins;
-  state.stars += gainedStars;
+  state.coins += reward.totalCoins;
+  state.stars += reward.stars;
   state.stats.ordersDone += 1;
 
   sound.playOrderComplete();
-  showToast(`🛎️ お届け完了！ +${gainedCoins}🪙 +${gainedStars}⭐`, true);
+  const bonusNote = reward.upgradeBonusCoins > 0 ? `（上位ボーナス+${reward.upgradeBonusCoins}）` : '';
+  showToast(`🛎️ お届け完了！ +${reward.totalCoins}🪙${bonusNote} +${reward.stars}⭐`, true);
 
   // Replace with new order
   state.orders[idx] = generateOrder();
@@ -532,9 +674,11 @@ function openGiftBox(idx) {
     { chain: 'coin', level: 2 },
     { chain: 'energy', level: 2 },
     { chain: 'fruit', level: 3 },
-    { chain: 'sweets', level: 3 },
+    { chain: 'seafood', level: 3 },
     { chain: 'fruit', level: 4 },
-    { chain: 'sweets', level: 4 },
+    { chain: 'seafood', level: 4 },
+    { chain: 'gen_fruit', level: 1 },
+    { chain: 'gen_seafood', level: 1 },
   ];
 
   // Drop 1 item right where the box was, plus 2 more in nearby/pending slots
@@ -764,6 +908,14 @@ function upgradeFacility(facilityId) {
 function buyShopOffer(offerId) {
   const offer = SHOP_OFFERS.find((o) => o.id === offerId);
   if (!offer) return;
+  if (offer.requiresFacility) {
+    const curLv = state.facilities[offer.requiresFacility.id] || 0;
+    if (curLv < offer.requiresFacility.level) {
+      sound.playError();
+      showToast(`🔒 ${offer.requiresFacility.label}`);
+      return;
+    }
+  }
   if (state.coins < offer.cost) {
     sound.playError();
     showToast('コインが足りません！');
@@ -843,7 +995,7 @@ function showToast(msg, celebrate = false) {
 }
 
 // ===== Pointer Drag & Tap Controller =====
-function createItemTileNode(cell, wantedSet) {
+function createItemTileNode(cell, isWanted = false) {
   const chain = CHAINS[cell.chain];
   const def = getItemDef(cell.chain, cell.level);
 
@@ -875,7 +1027,7 @@ function createItemTileNode(cell, wantedSet) {
     tile.appendChild(spark);
   }
 
-  if (!cell.locked && wantedSet && wantedSet.has(`${cell.chain}:${cell.level}`)) {
+  if (!cell.locked && isWanted) {
     const chk = document.createElement('span');
     chk.className = 'item-order-check';
     chk.textContent = '✓';
@@ -1130,13 +1282,26 @@ function renderOrders() {
     reqsWrap.className = 'order-reqs';
     order.reqs.forEach((req, i) => {
       const def = getItemDef(req.chain, req.level);
+      const matchedIdx = match.matchedPerReq[i];
+      const matchedCell = matchedIdx !== -1 ? state.board[matchedIdx] : null;
+      const isUpgraded = !!(matchedCell && matchedCell.level > req.level);
+      const matchedDef = isUpgraded ? getItemDef(matchedCell.chain, matchedCell.level) : null;
+
       const pill = document.createElement('span');
-      pill.className = `order-req-pill${match.reqMetFlags[i] ? ' met' : ''}`;
-      pill.title = `${def.name} (Lv.${req.level})`;
-      pill.innerHTML = `
-        <span class="order-req-icon">${def.icon}</span>
-        <span>Lv.${req.level}${match.reqMetFlags[i] ? ' ✓' : ''}</span>
-      `;
+      pill.className = `order-req-pill${match.reqMetFlags[i] ? ' met' : ''}${isUpgraded ? ' upgraded' : ''}`;
+      pill.title = isUpgraded
+        ? `${def.name} (Lv.${req.level}以上) ※上位品「${matchedDef.name} Lv.${matchedCell.level}」で納品（ボーナス付き）`
+        : `${def.name} (Lv.${req.level}以上)`;
+      pill.innerHTML = isUpgraded
+        ? `
+          <span class="order-req-icon">${def.icon}</span>
+          <span>Lv.${req.level}+</span>
+          <span class="order-sub-arrow">→${matchedDef.icon}Lv.${matchedCell.level}</span>
+        `
+        : `
+          <span class="order-req-icon">${def.icon}</span>
+          <span>Lv.${req.level}+${match.reqMetFlags[i] ? ' ✓' : ''}</span>
+        `;
       reqsWrap.appendChild(pill);
     });
     card.appendChild(reqsWrap);
@@ -1144,12 +1309,15 @@ function renderOrders() {
     const footer = document.createElement('div');
     footer.className = 'order-footer';
 
-    const coinReward = Math.round(order.coins * getOrderCoinMultiplier());
-    const starReward = order.stars + getOrderStarBonus();
+    const reward = calculateOrderReward(order, match);
 
     const rewards = document.createElement('div');
     rewards.className = 'order-rewards';
-    rewards.innerHTML = `<span>🪙${coinReward}</span><span>⭐${starReward}</span>`;
+    const bonusHtml =
+      reward.upgradeBonusCoins > 0
+        ? `<span class="order-bonus" title="上位品納品ボーナス">+${reward.upgradeBonusCoins}</span>`
+        : '';
+    rewards.innerHTML = `<span>🪙${reward.baseCoins}${bonusHtml}</span><span>⭐${reward.stars}</span>`;
     footer.appendChild(rewards);
 
     const btn = document.createElement('button');
@@ -1165,7 +1333,7 @@ function renderOrders() {
 }
 
 function renderBoard() {
-  const wantedSet = getAllOrderWantedSet();
+  const wantedIndices = getAllOrderWantedIndices();
   el.board.innerHTML = '';
 
   for (let i = 0; i < TOTAL_CELLS; i++) {
@@ -1183,7 +1351,7 @@ function renderBoard() {
 
     const cellData = state.board[i];
     if (cellData) {
-      const tile = createItemTileNode(cellData, wantedSet);
+      const tile = createItemTileNode(cellData, wantedIndices.has(i));
       if (popCells.has(i)) {
         tile.classList.add('pop-in');
       }
@@ -1228,7 +1396,7 @@ function renderInspector() {
   if (selectedIdx === null || !state.board[selectedIdx]) {
     el.inspectorBar.innerHTML = `
       <div class="inspector-empty">
-        <span>👆 同じアイテムをドラッグで重ねて合体！バスケットやオーブンはタップで生産できます。</span>
+        <span>👆 同じアイテムをドラッグで重ねて合体！⚡マークの生産マシンはタップで生産できます。</span>
       </div>
     `;
     return;
@@ -1294,19 +1462,19 @@ function renderBakery() {
   const maxTotal = FACILITIES.length * 3;
   el.bakeryProgressText.textContent = `${totalLv} / ${maxTotal}`;
   el.bakerySubtitle.textContent =
-    totalLv >= maxTotal ? '🎉 街一番の伝説パティスリーが完成！' : '設備を育てて夢の名店にしよう！';
+    totalLv >= maxTotal ? '🎉 街一番の伝説の市場が完成！' : '設備を育てて夢の名店にしよう！';
 
   // Update visual diorama
   const f = state.facilities;
   el.dioramaLights.classList.toggle('hidden', f.grand_sign < 1);
   el.dioramaSign.classList.toggle('upgraded', f.grand_sign >= 2);
   el.dioramaSign.innerHTML =
-    f.grand_sign >= 3 ? '<span>👑 GRAND PATISSERIE ✨</span>' : '<span>🍰 PATISSERIE</span>';
+    f.grand_sign >= 3 ? '<span>👑 大市場 ✨</span>' : '<span>🏪 市場</span>';
 
-  el.dioramaOven.querySelector('.spot-emoji').textContent = ['🧱', '♨️', '🔥', '🏰'][f.oven_kitchen];
-  el.dioramaShowcase.querySelector('.spot-emoji').textContent = ['🪟', '🧁', '🍰', '🎂'][f.showcase];
-  el.dioramaCafe.querySelector('.spot-emoji').textContent = ['🪑', '☕', '🧋', '🥂'][f.cafe_counter];
-  el.dioramaFruit.innerHTML = `<span>${['🧺', '🍓', '🍑', '🍈✨'][f.fruit_corner]}</span>`;
+  el.dioramaOven.querySelector('.spot-emoji').textContent = ['🧱', '🪣', '🎣', '⛵'][f.oven_kitchen];
+  el.dioramaShowcase.querySelector('.spot-emoji').textContent = ['🪵', '🧺', '🛍️', '🏪'][f.showcase];
+  el.dioramaCafe.querySelector('.spot-emoji').textContent = ['🪑', '🪴', '⛏️', '🌾'][f.cafe_counter];
+  el.dioramaFruit.innerHTML = `<span>${['🌿', '🌼', '🌷', '💐✨'][f.fruit_corner]}</span>`;
   el.dioramaTerrace.innerHTML = `<span>${['🌱', '🪴', '💐', '⛲🌿'][f.terrace]}</span>`;
 
   // Render facility upgrade cards
@@ -1419,7 +1587,10 @@ function renderShopModal() {
 
   for (const offer of SHOP_OFFERS) {
     const def = getItemDef(offer.chain, offer.level);
-    const canBuy = state.coins >= offer.cost;
+    const lockedByFac =
+      offer.requiresFacility &&
+      (state.facilities[offer.requiresFacility.id] || 0) < offer.requiresFacility.level;
+    const canBuy = !lockedByFac && state.coins >= offer.cost;
 
     const card = document.createElement('div');
     card.className = 'shop-item';
@@ -1435,7 +1606,7 @@ function renderShopModal() {
 
     const btn = document.createElement('button');
     btn.className = `btn ${canBuy ? 'btn-gold' : 'btn-soft'}`;
-    btn.textContent = `🪙 ${offer.cost} で購入`;
+    btn.textContent = lockedByFac ? `🔒 ${offer.requiresFacility.label}` : `🪙 ${offer.cost} で購入`;
     btn.disabled = !canBuy;
     btn.addEventListener('click', () => buyShopOffer(offer.id));
     card.appendChild(btn);
@@ -1574,6 +1745,9 @@ function startEnergyLoop() {
 }
 
 // ===== Boot =====
+if (el.versionBadge && APP_VERSION) {
+  el.versionBadge.textContent = `Version ${APP_VERSION}`;
+}
 loadGame();
 bindEvents();
 renderAll();

@@ -1,0 +1,29 @@
+# OS generated files
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment variables (e.g. Docker Compose overrides)
+.env
+.env.local
+.env.*.local
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+tmp/
+temp/
+
+# Node / Package managers (if used locally)
+node_modules/
+npm-debug.log*
+
