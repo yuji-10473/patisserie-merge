@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>わらしべ長者マージ | フルーツ・海鮮・野菜育成ゲーム</title>
   <link rel="icon" type="image/png" href="./png200/houki.png" />
-  <link rel="stylesheet" href="style.css?v=0.1.2" />
+  <link rel="stylesheet" href="style.css?v=0.1.3" />
 </head>
 <body>
   <div id="app">
@@ -17,7 +17,7 @@
           <h1>わらしべ長者マージ</h1>
           <div class="brand-meta">
             <span id="bakery-rank-badge" class="rank-badge">見習いベーカリー</span>
-            <span id="app-version-badge" class="version-badge">Version 0.1.2</span>
+            <span id="app-version-badge" class="version-badge">Version 0.1.3</span>
           </div>
         </div>
       </div>
@@ -88,9 +88,9 @@
           <div id="orders-container" class="orders-grid"></div>
         </div>
 
-        <!-- 6x6 Merge Grid -->
+        <!-- 7x9 / 9x7 Merge Grid -->
         <div class="board-wrapper">
-          <div id="merge-board" class="merge-board" aria-label="6×6 マージ盤面"></div>
+          <div id="merge-board" class="merge-board" aria-label="7×9 マージ盤面"></div>
           <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
         </div>
 
@@ -232,7 +232,7 @@
         <section id="help-sec-flow" class="help-section">
           <h3 class="help-sec-title">🔰 ゲームの目的と基本の流れ</h3>
           <p class="help-lead">
-            6×6（全36マス）の工房でフルーツ・海鮮・野菜を生産・合体（マージ）し、お客さまの注文にお届けしてコイン🪙とスター⭐を集めましょう。全6種類の施設（合計発展度 <strong>18</strong>）を最大まで育てて「伝説の大市場」を目指すゲームです。
+            7×9（全63マス／縦長画面では9×7表示）の工房でフルーツ・海鮮・野菜を生産・合体（マージ）し、お客さまの注文にお届けしてコイン🪙とスター⭐を集めましょう。全6種類の施設（合計発展度 <strong>18</strong>）を最大まで育てて「伝説の大市場」を目指すゲームです。
           </p>
           <div class="help-steps">
             <div class="help-step">
@@ -267,7 +267,7 @@
               <li><strong>生産マシンをタップ（または下部「✨ 生産」）：</strong>⚡1を消費して最寄りの空きマスにアイテムを1個生成します。</li>
               <li><strong>同じアイテム同士をドラッグ＆ドロップ：</strong>合体してレベルが1上がります。ドラッグ中は合体可能なマスがハイライトされ、<strong>2.6秒以内の連続合体でコンボ演出（最大×5）</strong>が発生します。</li>
               <li><strong>空きマス／別アイテムへドラッグ＆ドロップ：</strong>空きマスなら移動、異なる解放済みアイテム同士なら位置を入れ替え（スワップ）ます。</li>
-              <li><strong>🎀 封印マスの解除：</strong>初期盤面にある12個の封印マスは動かせませんが、同じ種類・同じレベルの解放済みアイテムを重ねると封印が解けて進化します。</li>
+              <li><strong>🎀 封印マスの解除：</strong>初期盤面にある16個の封印マスは動かせませんが、同じ種類・同じレベルの解放済みアイテムを重ねると封印が解けて進化します。</li>
               <li><strong>✨ コイン・エネルギーの回収：</strong>1回目のタップで選択、選択中にもう1回タップ（または下部インスペクターの「回収 / 回復」ボタン）で獲得します。</li>
               <li><strong>🎁 ギフトボックスの開封：</strong>タップ（または下部「開ける！」）で即開封し、ランダムな3個のアイテムが出現します。</li>
               <li><strong>不要アイテムの売却：</strong>アイテムを選択して下部「売る」ボタンでコインに換金できます（※各種類の生産マシンが盤面に最後の1個しかない場合は誤売却防止のため売却不可）。</li>
@@ -404,7 +404,7 @@
             <ul class="help-list">
               <li><strong>⚡ エネルギー自動回復：</strong>初期上限50（最大100）。<strong>4秒ごとに1回復</strong>し、ページを閉じていた間のオフライン経過時間分も次に開いたとき自動で回復します。アイテムで回復する場合は上限+30までストック可能です。</li>
               <li><strong>📖 スイーツ＆フルーツ図鑑：</strong>新アイテムを初めて発見すると<strong>「レベル × 3」コイン（最低2🪙）</strong>のボーナスを獲得。1系統を全種コンプリートすると<strong>「系統の種類数 × 8」コイン ＋ ⭐1</strong>がもらえます。</li>
-              <li><strong>🛒 市場ショップ：</strong>コインでエナジーボトル(15🪙)、さくらんぼ(5🪙)、巻き貝(5🪙)、若葉の苗木 Lv.1(55🪙)、小さな花壇 Lv.2(120🪙)、磯バケツ Lv.1(55🪙)、釣り針セット Lv.2(120🪙)、プランター Lv.1(55🪙)・育苗ポット Lv.2(120🪙)（農園解放後）、お楽しみギフト(45🪙)を購入できます（※盤面に空きマスが1つ以上必要）。</li>
+              <li><strong>🛒 市場ショップ：</strong>コインで元気ドロップ(8🪙)、エナジーボトル(15🪙)、さくらんぼ(5🪙)、巻き貝(5🪙)、若葉の苗木 Lv.1(55🪙)、小さな花壇 Lv.2(120🪙)、磯バケツ Lv.1(55🪙)、釣り針セット Lv.2(120🪙)、プランター Lv.1(55🪙)・育苗ポット Lv.2(120🪙)（農園解放後）、お楽しみギフト(45🪙)を購入できます（※盤面に空きマスが1つ以上必要）。</li>
               <li><strong>💡 ヒントボタン：</strong>現在合体できるペアを3秒間ハイライト表示します。🎀封印マスを解除できるペアがある場合はそちらを優先して教えてくれます。</li>
               <li><strong>🔊 効果音・💾 自動セーブ：</strong>上部のスピーカーボタンで効果音のON/OFFを切替可能。進行状況はお使いのブラウザ（localStorage）に自動で保存されます。</li>
             </ul>
@@ -425,8 +425,8 @@
     </div>
   </div>
 
-  <script defer src="data.js?v=0.1.2"></script>
-  <script defer src="audio.js?v=0.1.2"></script>
-  <script defer src="game.js?v=0.1.2"></script>
+  <script defer src="data.js?v=0.1.3"></script>
+  <script defer src="audio.js?v=0.1.3"></script>
+  <script defer src="game.js?v=0.1.3"></script>
 </body>
 </html>

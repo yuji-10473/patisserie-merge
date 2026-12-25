@@ -1,8 +1,8 @@
 // Patisserie Merge - Game Data & Definitions
 (function (global) {
-const APP_VERSION = '0.1.2';
-const GRID_COLS = 6;
-const GRID_ROWS = 6;
+const APP_VERSION = '0.1.3';
+const GRID_COLS = 9;
+const GRID_ROWS = 7;
 const TOTAL_CELLS = GRID_COLS * GRID_ROWS;
 
 const BASE_MAX_ENERGY = 50;
@@ -500,6 +500,7 @@ const FACILITIES = [
 
 // Shop purchasable items for Coins
 const SHOP_OFFERS = [
+  { id: 'shop_energy_lv1', name: '元気ドロップ', chain: 'energy', level: 1, cost: 8, desc: 'すぐ使えるエネルギー+3（合体でボトルに進化！）' },
   { id: 'shop_energy1', name: 'エナジーボトル', chain: 'energy', level: 2, cost: 15, desc: 'すぐ使えるエネルギー+10アイテム' },
   { id: 'shop_fruit1', name: 'さくらんぼ', chain: 'fruit', level: 1, cost: 5, desc: 'あと1個足りないときに便利！' },
   { id: 'shop_seafood1', name: '巻き貝', chain: 'seafood', level: 1, cost: 5, desc: 'あと1個足りないときに便利！' },
@@ -528,38 +529,44 @@ const SHOP_OFFERS = [
   { id: 'shop_gift', name: 'お楽しみギフト', chain: 'gift', level: 1, cost: 45, desc: '何が出るかお楽しみの宝箱' },
 ];
 
-// Initial 6x6 board setup (index 0..35)
+// Initial 7x9 board setup (logical 7 rows x 9 cols, index 0..62)
 // Locked (ribbon-sealed) tiles can be unlocked by merging a matching unlocked item onto them!
 function createInitialBoard() {
   const board = Array(TOTAL_CELLS).fill(null);
+  const at = (r, c) => r * GRID_COLS + c;
 
-  // Generators near center-top
-  board[14] = { chain: 'gen_fruit', level: 1, locked: false };
-  board[15] = { chain: 'gen_seafood', level: 1, locked: false };
+  // Generators near center
+  board[at(2, 3)] = { chain: 'gen_fruit', level: 1, locked: false };
+  board[at(2, 5)] = { chain: 'gen_seafood', level: 1, locked: false };
 
   // Starter free items ready to merge!
-  board[20] = { chain: 'fruit', level: 1, locked: false };
-  board[21] = { chain: 'fruit', level: 1, locked: false };
-  board[26] = { chain: 'seafood', level: 1, locked: false };
-  board[27] = { chain: 'seafood', level: 1, locked: false };
-  board[22] = { chain: 'coin', level: 1, locked: false };
+  board[at(3, 3)] = { chain: 'fruit', level: 1, locked: false };
+  board[at(3, 4)] = { chain: 'fruit', level: 1, locked: false };
+  board[at(4, 4)] = { chain: 'seafood', level: 1, locked: false };
+  board[at(4, 5)] = { chain: 'seafood', level: 1, locked: false };
+  board[at(3, 5)] = { chain: 'coin', level: 1, locked: false };
 
-  // Ribbon-locked outer tiles (merge matching item onto them to break the ribbon!)
-  board[0] = { chain: 'fruit', level: 4, locked: true };
-  board[1] = { chain: 'fruit', level: 2, locked: true };
-  board[4] = { chain: 'seafood', level: 2, locked: true };
-  board[5] = { chain: 'seafood', level: 4, locked: true };
+  // Ribbon-locked outer tiles (16 tiles symmetrically arranged; merge matching item onto them to break the ribbon!)
+  board[at(0, 0)] = { chain: 'fruit', level: 4, locked: true };
+  board[at(0, 1)] = { chain: 'fruit', level: 2, locked: true };
+  board[at(0, 4)] = { chain: 'coin', level: 1, locked: true };
+  board[at(0, 7)] = { chain: 'seafood', level: 2, locked: true };
+  board[at(0, 8)] = { chain: 'seafood', level: 4, locked: true };
 
-  board[6] = { chain: 'coin', level: 1, locked: true };
-  board[11] = { chain: 'energy', level: 1, locked: true };
+  board[at(1, 0)] = { chain: 'coin', level: 1, locked: true };
+  board[at(1, 8)] = { chain: 'energy', level: 1, locked: true };
 
-  board[24] = { chain: 'seafood', level: 3, locked: true };
-  board[29] = { chain: 'fruit', level: 3, locked: true };
+  board[at(3, 0)] = { chain: 'fruit', level: 2, locked: true };
+  board[at(3, 8)] = { chain: 'seafood', level: 2, locked: true };
 
-  board[30] = { chain: 'energy', level: 2, locked: true };
-  board[31] = { chain: 'fruit', level: 2, locked: true };
-  board[34] = { chain: 'seafood', level: 2, locked: true };
-  board[35] = { chain: 'coin', level: 2, locked: true };
+  board[at(5, 0)] = { chain: 'seafood', level: 3, locked: true };
+  board[at(5, 8)] = { chain: 'fruit', level: 3, locked: true };
+
+  board[at(6, 0)] = { chain: 'energy', level: 2, locked: true };
+  board[at(6, 1)] = { chain: 'fruit', level: 2, locked: true };
+  board[at(6, 4)] = { chain: 'energy', level: 1, locked: true };
+  board[at(6, 7)] = { chain: 'seafood', level: 2, locked: true };
+  board[at(6, 8)] = { chain: 'coin', level: 2, locked: true };
 
   return board;
 }

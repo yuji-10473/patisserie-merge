@@ -32,6 +32,63 @@ let activeMobileTab = 'board';
 // Drag state
 let dragState = null;
 
+// Responsive board orientation (landscape: 7 rows x 9 cols, portrait: 9 rows x 7 cols)
+function isPortraitViewport() {
+  return window.innerHeight > window.innerWidth;
+}
+
+let isPortraitBoard = isPortraitViewport();
+
+function getDisplayGridSize() {
+  return isPortraitBoard
+    ? { rows: GRID_COLS, cols: GRID_ROWS }
+    : { rows: GRID_ROWS, cols: GRID_COLS };
+}
+
+function displayToLogicalIndex(dispIdx) {
+  if (!isPortraitBoard) return dispIdx;
+  const dispCols = GRID_ROWS;
+  const dr = Math.floor(dispIdx / dispCols);
+  const dc = dispIdx % dispCols;
+  const r = GRID_ROWS - 1 - dc;
+  const c = dr;
+  return r * GRID_COLS + c;
+}
+
+function logicalToDisplayIndex(logicalIdx) {
+  if (!isPortraitBoard) return logicalIdx;
+  const r = Math.floor(logicalIdx / GRID_COLS);
+  const c = logicalIdx % GRID_COLS;
+  const dr = c;
+  const dc = GRID_ROWS - 1 - r;
+  const dispCols = GRID_ROWS;
+  return dr * dispCols + dc;
+}
+
+function getCellElByLogicalIndex(logicalIdx) {
+  if (logicalIdx === null || logicalIdx === undefined || logicalIdx < 0 || logicalIdx >= TOTAL_CELLS) {
+    return null;
+  }
+  return el.board.children[logicalToDisplayIndex(logicalIdx)] || null;
+}
+
+function syncBoardOrientation() {
+  isPortraitBoard = isPortraitViewport();
+  const { rows, cols } = getDisplayGridSize();
+  el.board.style.setProperty('--grid-cols', String(cols));
+  el.board.style.setProperty('--grid-rows', String(rows));
+  el.board.classList.toggle('portrait-grid', isPortraitBoard);
+  el.board.setAttribute('aria-label', `${rows}×${cols} マージ盤面`);
+}
+
+function handleViewportResize() {
+  const nextPortrait = isPortraitViewport();
+  if (nextPortrait === isPortraitBoard) return;
+  if (dragState) cleanupDrag();
+  syncBoardOrientation();
+  renderBoard();
+}
+
 // ===== DOM References =====
 const el = {
   energyText: document.getElementById('energy-text'),
@@ -224,12 +281,35 @@ function migrateLegacyState(s) {
   return changed;
 }
 
+function migrateLegacyBoardSize(oldBoard) {
+  // Migrate legacy 6x6 (36 cells) board into the 7x9 (63 cells) board preserving layout
+  const LEGACY_COLS = 6;
+  const LEGACY_ROWS = 6;
+  const nextBoard = Array(TOTAL_CELLS).fill(null);
+  const colOffset = Math.floor((GRID_COLS - LEGACY_COLS) / 2);
+  const rowOffset = Math.floor((GRID_ROWS - LEGACY_ROWS) / 2);
+
+  for (let i = 0; i < oldBoard.length; i++) {
+    const r = Math.floor(i / LEGACY_COLS) + rowOffset;
+    const c = (i % LEGACY_COLS) + colOffset;
+    nextBoard[r * GRID_COLS + c] = oldBoard[i];
+  }
+  return nextBoard;
+}
+
 function loadGame() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.board) || parsed.board.length !== TOTAL_CELLS) {
+    if (!parsed || !Array.isArray(parsed.board)) {
+      return;
+    }
+    let boardResized = false;
+    if (parsed.board.length === 36) {
+      parsed.board = migrateLegacyBoardSize(parsed.board);
+      boardResized = true;
+    } else if (parsed.board.length !== TOTAL_CELLS) {
       return;
     }
     const base = createDefaultState();
@@ -243,7 +323,7 @@ function loadGame() {
       pendingRewards: Array.isArray(parsed.pendingRewards) ? parsed.pendingRewards : [],
       orders: Array.isArray(parsed.orders) && parsed.orders.length === 3 ? parsed.orders : base.orders,
     };
-    const migrated = migrateLegacyState(state);
+    const migrated = migrateLegacyState(state) || boardResized;
     sound.setMuted(!!state.muted);
     applyOfflineEnergyRegen();
     if (migrated) saveGame();
@@ -943,7 +1023,7 @@ function buyShopOffer(offerId) {
 
 // ===== Visual FX =====
 function getCellCenter(idx) {
-  const cellEl = el.board.children[idx];
+  const cellEl = getCellElByLogicalIndex(idx);
   if (!cellEl) return { x: 0, y: 0 };
   const boardRect = el.board.getBoundingClientRect();
   const cellRect = cellEl.getBoundingClientRect();
@@ -1101,7 +1181,7 @@ function handleWindowPointerMove(e) {
 
     // Build drag ghost
     el.dragGhost.innerHTML = '';
-    const originCellEl = el.board.children[dragState.originIdx];
+    const originCellEl = getCellElByLogicalIndex(dragState.originIdx);
     const ghostTile = createItemTileNode(cell, null);
     if (originCellEl) {
       ghostTile.style.width = `${originCellEl.clientWidth * 0.92}px`;
@@ -1122,11 +1202,13 @@ function handleWindowPointerMove(e) {
     const nextHover = targetCellEl ? Number(targetCellEl.dataset.index) : null;
 
     if (dragState.hoverIdx !== nextHover) {
-      if (dragState.hoverIdx !== null && el.board.children[dragState.hoverIdx]) {
-        el.board.children[dragState.hoverIdx].classList.remove('drop-hover');
+      const prevHoverEl = getCellElByLogicalIndex(dragState.hoverIdx);
+      if (prevHoverEl) {
+        prevHoverEl.classList.remove('drop-hover');
       }
-      if (nextHover !== null && el.board.children[nextHover]) {
-        el.board.children[nextHover].classList.add('drop-hover');
+      const nextHoverEl = getCellElByLogicalIndex(nextHover);
+      if (nextHoverEl) {
+        nextHoverEl.classList.add('drop-hover');
       }
       dragState.hoverIdx = nextHover;
     }
@@ -1166,14 +1248,16 @@ function cleanupDrag() {
 function highlightMergeCandidates(originIdx) {
   const origin = state.board[originIdx];
   if (!origin) return;
-  if (el.board.children[originIdx]) {
-    el.board.children[originIdx].classList.add('drag-origin');
+  const originEl = getCellElByLogicalIndex(originIdx);
+  if (originEl) {
+    originEl.classList.add('drag-origin');
   }
   for (let i = 0; i < TOTAL_CELLS; i++) {
     if (i === originIdx) continue;
     const target = state.board[i];
     if (target && canMerge(origin, target)) {
-      el.board.children[i].classList.add('merge-candidate');
+      const targetEl = getCellElByLogicalIndex(i);
+      if (targetEl) targetEl.classList.add('merge-candidate');
     }
   }
 }
@@ -1333,26 +1417,29 @@ function renderOrders() {
 }
 
 function renderBoard() {
+  syncBoardOrientation();
+  const { cols } = getDisplayGridSize();
   const wantedIndices = getAllOrderWantedIndices();
   el.board.innerHTML = '';
 
-  for (let i = 0; i < TOTAL_CELLS; i++) {
-    const row = Math.floor(i / GRID_COLS);
-    const col = i % GRID_COLS;
-    const isAlt = (row + col) % 2 === 1;
+  for (let dispIdx = 0; dispIdx < TOTAL_CELLS; dispIdx++) {
+    const dispRow = Math.floor(dispIdx / cols);
+    const dispCol = dispIdx % cols;
+    const isAlt = (dispRow + dispCol) % 2 === 1;
+    const logicalIdx = displayToLogicalIndex(dispIdx);
 
     const cellEl = document.createElement('div');
     cellEl.className = `cell${isAlt ? ' alt' : ''}`;
-    if (selectedIdx === i) cellEl.classList.add('selected');
-    if (hintPair && (hintPair[0] === i || hintPair[1] === i)) {
+    if (selectedIdx === logicalIdx) cellEl.classList.add('selected');
+    if (hintPair && (hintPair[0] === logicalIdx || hintPair[1] === logicalIdx)) {
       cellEl.classList.add('hint-pulse');
     }
-    cellEl.dataset.index = String(i);
+    cellEl.dataset.index = String(logicalIdx);
 
-    const cellData = state.board[i];
+    const cellData = state.board[logicalIdx];
     if (cellData) {
-      const tile = createItemTileNode(cellData, wantedIndices.has(i));
-      if (popCells.has(i)) {
+      const tile = createItemTileNode(cellData, wantedIndices.has(logicalIdx));
+      if (popCells.has(logicalIdx)) {
         tile.classList.add('pop-in');
       }
       cellEl.appendChild(tile);
@@ -1648,6 +1735,8 @@ function bindEvents() {
   window.addEventListener('pointermove', handleWindowPointerMove);
   window.addEventListener('pointerup', handleWindowPointerUp);
   window.addEventListener('pointercancel', cleanupDrag);
+  window.addEventListener('resize', handleViewportResize);
+  window.addEventListener('orientationchange', handleViewportResize);
 
   document.getElementById('btn-hint').addEventListener('click', showHint);
 
