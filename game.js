@@ -335,7 +335,8 @@ function loadGame() {
 // ===== Calculations & Helpers =====
 function getMaxEnergy() {
   const t = state.facilities.terrace || 0;
-  const bonus = [0, 15, 30, 50][t] || 0;
+  const bonusTable = [0, 15, 30, 50, 75, 100, 150];
+  const bonus = bonusTable[Math.min(t, bonusTable.length - 1)] || 0;
   return BASE_MAX_ENERGY + bonus;
 }
 
@@ -352,8 +353,12 @@ function getTotalFacilityLevel() {
   return Object.values(state.facilities).reduce((sum, v) => sum + v, 0);
 }
 
+function getMaxFacilityLevel() {
+  return FACILITIES.reduce((sum, f) => sum + f.levels.length, 0);
+}
+
 function getBakeryRank(totalLv) {
-  if (totalLv >= 18) return '伝説の大市場';
+  if (totalLv >= getMaxFacilityLevel()) return '伝説の大市場';
   if (totalLv >= 13) return '三ツ星市場';
   if (totalLv >= 8) return '街の人気カフェ';
   if (totalLv >= 4) return 'にぎやかベーカリー';
@@ -501,22 +506,38 @@ function generateOrder() {
   }
   if (availableChains.length === 0) availableChains.push('fruit', 'seafood');
 
-  // Determine difficulty tier based on orders completed
-  const maxTier = Math.min(7, 3 + Math.floor(done / 4));
-  const minTier = Math.min(4, 2 + Math.floor(done / 7));
+  // Determine upper tier from completed orders (gradually scales up to Lv.11)
+  // and cap by each chain's generator level (maxDrop + 4) so orders stay fair.
+  const progressMax = Math.min(11, 3 + Math.floor(done / 4));
   const twoReqs = done >= 2 && Math.random() < 0.55;
 
   const reqs = [];
+  const reqRanges = [];
   const count = twoReqs ? 2 : 1;
   for (let i = 0; i < count; i++) {
     const chainId = availableChains[Math.floor(Math.random() * availableChains.length)];
     const bounds = getGeneratorDropBounds(chainId);
-    const tierBoost = bounds ? Math.max(0, bounds.maxDrop - 4) : 0;
-    const chainMax = Math.min(CHAINS[chainId].maxLevel, maxTier + tierBoost);
-    const minByGen = bounds ? bounds.minDrop : 1;
-    const low = Math.min(chainMax, Math.max(minTier, minByGen));
+    const genMax = bounds ? bounds.maxDrop + 4 : 6;
+    const chainMax = Math.min(CHAINS[chainId].maxLevel, progressMax, genMax);
+    const low = Math.min(chainMax, bounds ? bounds.minDrop : 1);
     const lv = low + Math.floor(Math.random() * (chainMax - low + 1));
     reqs.push({ chain: chainId, level: lv });
+    reqRanges.push({ low, chainMax });
+  }
+
+  // When a 2-item order includes a heavy item (Lv.9-11), keep the companion item lighter
+  // (Lv.9 -> companion <= Lv.6, Lv.10 -> <= Lv.5, Lv.11 -> <= Lv.4)
+  if (reqs.length === 2) {
+    const heavyIdx = reqs[0].level >= reqs[1].level ? 0 : 1;
+    const lightIdx = 1 - heavyIdx;
+    const heavyLv = reqs[heavyIdx].level;
+    if (heavyLv >= 9) {
+      const { low, chainMax } = reqRanges[lightIdx];
+      const companionCap = Math.min(chainMax, Math.max(low, 15 - heavyLv));
+      if (reqs[lightIdx].level > companionCap) {
+        reqs[lightIdx].level = low + Math.floor(Math.random() * (companionCap - low + 1));
+      }
+    }
   }
 
   // Reward scales exponentially with item tier
@@ -524,7 +545,8 @@ function generateOrder() {
   let starSum = 0;
   for (const r of reqs) {
     coinSum += Math.round(Math.pow(2.15, r.level) * 2.2);
-    starSum += r.level >= 8 ? 3 : r.level >= 5 ? 2 : 1;
+    starSum +=
+      r.level >= 11 ? 5 : r.level >= 10 ? 4 : r.level >= 8 ? 3 : r.level >= 5 ? 2 : 1;
   }
   if (reqs.length === 2) coinSum = Math.round(coinSum * 1.15);
 
@@ -1546,7 +1568,7 @@ function renderInspector() {
 
 function renderBakery() {
   const totalLv = getTotalFacilityLevel();
-  const maxTotal = FACILITIES.length * 3;
+  const maxTotal = getMaxFacilityLevel();
   el.bakeryProgressText.textContent = `${totalLv} / ${maxTotal}`;
   el.bakerySubtitle.textContent =
     totalLv >= maxTotal ? '🎉 街一番の伝説の市場が完成！' : '設備を育てて夢の名店にしよう！';
@@ -1562,7 +1584,8 @@ function renderBakery() {
   el.dioramaShowcase.querySelector('.spot-emoji').textContent = ['🪵', '🧺', '🛍️', '🏪'][f.showcase];
   el.dioramaCafe.querySelector('.spot-emoji').textContent = ['🪑', '🪴', '⛏️', '🌾'][f.cafe_counter];
   el.dioramaFruit.innerHTML = `<span>${['🌿', '🌼', '🌷', '💐✨'][f.fruit_corner]}</span>`;
-  el.dioramaTerrace.innerHTML = `<span>${['🌱', '🪴', '💐', '⛲🌿'][f.terrace]}</span>`;
+  const terraceIcons = ['🌱', '🪴', '💐', '⛲🌿', '🌺⛲', '🏡🌿', '👑⛲✨'];
+  el.dioramaTerrace.innerHTML = `<span>${terraceIcons[Math.min(f.terrace, terraceIcons.length - 1)]}</span>`;
 
   // Render facility upgrade cards
   el.facilitiesList.innerHTML = '';

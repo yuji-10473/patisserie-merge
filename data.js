@@ -1,6 +1,6 @@
 // Patisserie Merge - Game Data & Definitions
 (function (global) {
-const APP_VERSION = '0.1.3';
+const APP_VERSION = '0.1.4';
 const GRID_COLS = 9;
 const GRID_ROWS = 7;
 const TOTAL_CELLS = GRID_COLS * GRID_ROWS;
@@ -483,6 +483,9 @@ const FACILITIES = [
       { level: 1, costCoins: 40, costStars: 2, rewardText: '最大エネルギー +15（合計65）', giftReward: { chain: 'energy', level: 2 } },
       { level: 2, costCoins: 110, costStars: 5, rewardText: '最大エネルギー +15（合計80）', giftReward: { chain: 'energy', level: 3 } },
       { level: 3, costCoins: 250, costStars: 10, rewardText: '最大エネルギー +20（合計100）', giftReward: { chain: 'gift', level: 1 } },
+      { level: 4, costCoins: 450, costStars: 16, rewardText: '最大エネルギー +25（合計125）', giftReward: { chain: 'energy', level: 3 } },
+      { level: 5, costCoins: 800, costStars: 24, rewardText: '最大エネルギー +25（合計150）', giftReward: { chain: 'gift', level: 1 }, extraReward: { chain: 'energy', level: 3 } },
+      { level: 6, costCoins: 1500, costStars: 35, rewardText: '最大エネルギー +50（合計200）＆豪華庭園完成！', giftReward: { chain: 'coin', level: 4 }, extraReward: { chain: 'gift', level: 1 } },
     ],
   },
   {
